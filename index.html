@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giỏ Hàng CRUD</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+      }
+      input,
+      button {
+        margin: 5px;
+        padding: 5px;
+      }
+      .cart-item {
+        display: flex;
+        align-items: center;
+        margin: 5px 0;
+      }
+      .cart-item img {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        margin-right: 10px;
+      }
+      .cart-item button {
+        margin-left: auto;
+        background: red;
+        color: white;
+        border: none;
+        cursor: pointer;
+        padding: 5px 10px;
+      }
+      .cart-item input {
+        width: 50px;
+        text-align: center;
+        margin-left: 10px;
+      }
+      .total {
+        font-weight: bold;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Thêm sản phẩm</h2>
+    <input type="text" id="name" placeholder="Tên sản phẩm" />
+    <input type="number" id="price" placeholder="Giá (VND)" />
+    <input type="text" id="imgUrl" placeholder="Link ảnh" />
+    <button onclick="addProduct()">Thêm vào giỏ</button>
+
+    <h2>Giỏ hàng</h2>
+    <div id="cart"></div>
+    <p class="total" id="total">Tổng tiền: 0đ</p>
+
+    <script>
+      let cart = [];
+
+      // CREATE
+      function addProduct() {
+        const name = document.getElementById("name").value;
+        const price = parseInt(document.getElementById("price").value);
+        const imgUrl = document.getElementById("imgUrl").value;
+
+        if (!name || !price || !imgUrl) {
+          alert("Vui lòng nhập đủ thông tin!");
+          return;
+        }
+
+        cart.push({ name, price, imgUrl, quantity: 1 });
+        renderCart();
+
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("imgUrl").value = "";
+      }
+
+      // DELETE
+      function removeProduct(index) {
+        cart.splice(index, 1);
+        renderCart();
+      }
+
+      // UPDATE (thay đổi số lượng)
+      function updateQuantity(index, newQuantity) {
+        if (newQuantity < 1) return;
+        cart[index].quantity = newQuantity;
+        renderCart();
+      }
+
+      // READ (hiển thị giỏ hàng)
+      function renderCart() {
+        const cartDiv = document.getElementById("cart");
+        cartDiv.innerHTML = "";
+
+        let total = 0;
+
+        cart.forEach((item, index) => {
+          total += item.price * item.quantity;
+
+          cartDiv.innerHTML += `
+          <div class="cart-item">
+            <img src="${item.imgUrl}" alt="${item.name}">
+            <span>${item.name} - ${item.price.toLocaleString()}đ</span>
+            <input type="number" value="${
+              item.quantity
+            }" min="1" onchange="updateQuantity(${index}, this.value)">
+            <button onclick="removeProduct(${index})">Xoá</button>
+          </div>
+        `;
+        });
+
+        document.getElementById("total").innerText =
+          "Tổng tiền: " + total.toLocaleString() + "đ";
+      }
+    </script>
+  </body>
+</html>
